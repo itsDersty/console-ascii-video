@@ -1,11 +1,10 @@
 #define CAV_VERSION 1
 
 #include <iostream>
-#include <cstdint>
 #include <fstream>
-#include <windows.h>
 #include <format>
-#include <cstdlib>
+#include <thread>
+#include <chrono>
 
 #pragma pack(push, 1)
 
@@ -25,12 +24,6 @@ struct CavMetadata {
 };
 #pragma pack(pop)
 
-void goToXY(int x, int y) {
-    COORD coord;
-    coord.X = x;
-    coord.Y = y;
-    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
-}
 
 string getTimeString(size_t rawSeconds) {
     size_t minutes = rawSeconds/60;
@@ -63,7 +56,7 @@ int main(int argc, char* argv[]) {
     }
 
     if (metadata.version != CAV_VERSION) {
-        cerr << "CAV v"<<metadata.version<<" is not supported. This player supports CAV v"<<CAV_VERSION<<".";
+        cerr << "CAV v"<<static_cast<int>(metadata.version)<<" is not supported. This player supports CAV v"<<CAV_VERSION<<".";
         return 1;
     }
 
@@ -74,16 +67,17 @@ int main(int argc, char* argv[]) {
 
     if (metadata.height == 0 || metadata.width == 0) {
         cerr << "Corrupted file: Video height/width can't be zero.";
+        return 1;
     }
 
 
-    std::system("cls");
+    cout << "\033[2J\033[H"; // clear a window
 
     const size_t video_length = metadata.frames/metadata.fps;
     size_t current_frame = 0;
 
     const size_t frameSize = metadata.width*metadata.height; 
-    std::uint8_t pair[2];
+    uint8_t pair[2];
 
     string frame_buffer = "";
     frame_buffer.reserve(frameSize);
@@ -115,10 +109,10 @@ int main(int argc, char* argv[]) {
             cur_frame++;
             
             const size_t current_second = cur_frame/metadata.fps;
-            cout << getTimeString(current_second) << " of " << getTimeString(video_length) << " | "<<metadata.title;
+            cout << getTimeString(current_second) << " of " << getTimeString(video_length) << " | "<<metadata.title << flush;
 
-            goToXY(0,0);
-            Sleep(1000/metadata.fps);
+            cout << "\033[H"; // reset cursor
+            this_thread::sleep_for(chrono::milliseconds(1000 / metadata.fps));
         }
     }
 

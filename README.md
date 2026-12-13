@@ -27,7 +27,6 @@ main.py "original\video\path" "cav\file\folder" "optional video title"
 This script will create a CAV file with a random UUID name.
 
 ## Player Usage:
-The player currently supports Windows only.
 To watch a CAV video file, first compile the `main.cpp` file using the C++20 standard or higher.
 ```bash
 g++ main.cpp -o cavplayer.exe -std=c++26
